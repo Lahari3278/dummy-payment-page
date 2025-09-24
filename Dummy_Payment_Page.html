@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Flying Biscuit Cafe Payment</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #faf7f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 50px;
+    }
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 10px #ccc;
+      padding: 40px;
+      max-width: 370px;
+      text-align: center;
+    }
+    .logo {
+      font-size: 2em;
+      font-weight: bold;
+      color: #d66d2c;
+      margin-bottom: 10px;
+    }
+    .order-details {
+      background: #f9ede3;
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 17px;
+      font-size: 1.2em;
+      text-align: center;
+    }
+    #payBtn {
+      background: #d66d2c;
+      color: #fff;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 5px;
+      font-size: 1.15em;
+      cursor: pointer;
+      margin-top: 18px;
+      box-shadow: 0 2px 8px #ccc;
+      transition: background 0.2s;
+    }
+    #payBtn:active {
+      background: #bb5b1a;
+    }
+    .success {
+      color: green;
+      margin-top: 16px;
+    }
+    .fail {
+      color: red;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">Flying Biscuit Cafe</div>
+    <div id="orderInfo" class="order-details"></div>
+    <button id="payBtn" onclick="simulatePayment()">Pay Now</button>
+    <div id="result"></div>
+  </div>
+  <script>
+    // Parse URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderid = urlParams.get('orderid') || 'UNKNOWN';
+    const customerName = urlParams.get('customerName') || 'Customer';
+
+    // Display dynamic order info
+    document.getElementById('orderInfo').innerHTML =
+      `Order Reference: <strong>${orderid}</strong><br>
+       Customer Name: <strong>${customerName}</strong>`;
+
+    function simulatePayment() {
+      fetch("https://hook.us2.make.com/u1g2ol64xucp1lvfqnwjyh16ssq6dxj2", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderid: orderid,
+          customerName: customerName,
+          // Add customerPhone here if you pass in URL or hardcode for testing
+          customerPhone: "+13059686399",
+          status: "paid",
+          eta: "25 minutes"
+        })
+      }).then(res => {
+        if (res.ok) {
+          document.getElementById('result').textContent = "Payment Successful! Confirmation SMS will arrive shortly.";
+          document.getElementById('result').className = "success";
+        } else {
+          document.getElementById('result').textContent = "Payment failed!";
+          document.getElementById('result').className = "fail";
+        }
+      }).catch(() => {
+        document.getElementById('result').textContent = "Error during payment.";
+        document.getElementById('result').className = "fail";
+      });
+    }
+  </script>
+</body>
+</html>
